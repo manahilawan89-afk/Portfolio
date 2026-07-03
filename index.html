@@ -1,0 +1,818 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manahil Haroon | Cybersecurity Portfolio</title>
+    <style>
+        :root {
+            --bg-dark: #09090b;
+            --card-bg: #141416;
+            --accent-cyan: #06b6d4;
+            --accent-purple: #7c3aed;
+            --text-main: #f4f4f5;
+            --text-muted: #a1a1aa;
+            --border-color: #27272a;
+        }
+
+        /* Light theme overrides — activated via [data-theme="light"] on <body> */
+        body[data-theme="light"] {
+            --bg-dark: #f8fafc;
+            --card-bg: #ffffff;
+            --accent-cyan: #0891b2;
+            --accent-purple: #7c3aed;
+            --text-main: #18181b;
+            --text-muted: #52525b;
+            --border-color: #e4e4e7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+
+        /* Fixed Navigation Header */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background: rgba(9, 9, 11, 0.8);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 8%;
+            transition: background-color 0.3s ease, border-color 0.3s ease;
+        }
+
+        body[data-theme="light"] nav {
+            background: rgba(248, 250, 252, 0.8);
+        }
+
+        nav .logo-link {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            transition: transform 0.2s ease;
+        }
+
+        nav .logo-link:hover {
+            transform: scale(1.02);
+        }
+
+        nav .logo-text {
+            color: var(--text-main);
+            font-weight: 800;
+            font-size: 1.25rem;
+            letter-spacing: 1px;
+        }
+
+        nav .nav-links {
+            display: flex;
+            gap: 30px;
+            list-style: none;
+        }
+
+        nav .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+
+        nav .nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        nav .nav-right {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        nav .hire-btn {
+            background: var(--text-main);
+            color: var(--bg-dark);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: opacity 0.3s;
+        }
+
+        nav .hire-btn:hover {
+            opacity: 0.9;
+        }
+
+        /* Theme Dropdown */
+        .theme-switcher {
+            position: relative;
+        }
+
+        .theme-btn {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 8px 14px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            font-family: inherit;
+            transition: border-color 0.3s, background-color 0.3s;
+        }
+
+        .theme-btn:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .theme-btn .chevron {
+            font-size: 0.7rem;
+            transition: transform 0.2s ease;
+            color: var(--text-muted);
+        }
+
+        .theme-switcher.open .theme-btn .chevron {
+            transform: rotate(180deg);
+        }
+
+        .theme-dropdown {
+            position: absolute;
+            top: calc(100% + 10px);
+            right: 0;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            min-width: 150px;
+            padding: 6px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
+            opacity: 0;
+            visibility: hidden;
+            transform: translateY(-6px);
+            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+            z-index: 1001;
+        }
+
+        .theme-switcher.open .theme-dropdown {
+            opacity: 1;
+            visibility: visible;
+            transform: translateY(0);
+        }
+
+        .theme-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            background: transparent;
+            border: none;
+            color: var(--text-main);
+            padding: 10px 12px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            font-family: inherit;
+            cursor: pointer;
+            text-align: left;
+            transition: background-color 0.2s;
+        }
+
+        .theme-option:hover {
+            background: rgba(6, 182, 212, 0.1);
+        }
+
+        .theme-option.active {
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        .theme-option .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .theme-option[data-mode="dark"] .dot {
+            background: #09090b;
+            border: 1px solid #52525b;
+        }
+
+        .theme-option[data-mode="light"] .dot {
+            background: #f8fafc;
+            border: 1px solid #a1a1aa;
+        }
+
+        /* Hero Layout Grid */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            padding: 140px 8% 60px;
+            max-width: 1400px;
+            margin: 0 auto;
+            gap: 40px;
+        }
+
+        .hero-content {
+            flex: 1;
+        }
+
+        .availability-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(6, 182, 212, 0.1);
+            color: var(--accent-cyan);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+        }
+
+        .availability-badge::before {
+            content: '';
+            width: 8px;
+            height: 8px;
+            background: var(--accent-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent-cyan);
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            line-height: 1.1;
+            margin-bottom: 20px;
+            letter-spacing: -1px;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.2rem;
+            max-width: 600px;
+            margin-bottom: 35px;
+        }
+
+        .hero-btns {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 50px;
+        }
+
+        .btn-primary {
+            background: var(--accent-cyan);
+            color: #fff;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover {
+            background: #0891b2;
+        }
+
+        .btn-secondary {
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.3s;
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255,255,255,0.05);
+        }
+
+        /* Quick Metrics Counters Block */
+        .metrics-row {
+            display: flex;
+            gap: 40px;
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+        }
+
+        .metric-box h3 {
+            font-size: 2rem;
+            font-weight: 700;
+            color: var(--text-main);
+        }
+
+        .metric-box p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        .hero-visual {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Profile Picture Circular Frame Styling */
+        .profile-frame {
+            width: 240px;
+            height: 240px;
+            border-radius: 50%;
+            padding: 4px;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-purple));
+            box-shadow: 0 0 30px rgba(6, 182, 212, 0.2);
+            overflow: hidden;
+        }
+
+        .profile-frame img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 50%;
+            background: #27272a;
+            display: block;
+        }
+
+        /* Global Sections Formatting */
+        section {
+            padding: 100px 8%;
+            max-width: 1400px;
+            margin: 0 auto;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .section-tag {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: var(--accent-purple);
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .section-title {
+            font-size: 2.2rem;
+            font-weight: 800;
+            margin-bottom: 50px;
+            letter-spacing: -0.5px;
+        }
+
+        /* About Section Layout splits */
+        .about-grid {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 60px;
+        }
+
+        .about-text p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+        }
+
+        .about-highlights {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+        }
+
+        .highlight-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 25px;
+            border-radius: 8px;
+        }
+
+        .highlight-card h4 {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--text-main);
+        }
+
+        .highlight-card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            margin: 0;
+        }
+
+        /* Certifications Container List */
+        .certifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .cert-row {
+            background: var(--card-bg);
+            border-left: 3px solid var(--accent-cyan);
+            padding: 15px 20px;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .cert-row h5 {
+            font-size: 1rem;
+            color: var(--text-main);
+        }
+
+        .cert-row p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Skills Matrix Elements */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 60px;
+        }
+
+        .skills-column h3 {
+            font-size: 1.3rem;
+            margin-bottom: 30px;
+            color: var(--text-main);
+        }
+
+        .progress-bar-container {
+            margin-bottom: 20px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+
+        .progress-track {
+            background: #27272a;
+            height: 6px;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+
+        body[data-theme="light"] .progress-track {
+            background: #e4e4e7;
+        }
+
+        .progress-fill {
+            background: var(--accent-cyan);
+            height: 100%;
+        }
+
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .skill-tag {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            color: var(--text-main);
+        }
+
+        /* Contact Details Layout Block */
+        .contact-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+        }
+
+        .contact-info p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            margin-bottom: 40px;
+        }
+
+        .contact-links-box {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .secure-link-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            padding: 18px 25px;
+            border-radius: 8px;
+            text-decoration: none;
+            transition: border-color 0.3s;
+        }
+
+        .secure-link-item:hover {
+            border-color: var(--accent-cyan);
+        }
+
+        .secure-link-item span {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+        }
+
+        .secure-link-item strong {
+            color: var(--text-main);
+            font-size: 1.05rem;
+        }
+
+        footer {
+            padding: 40px 8%;
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1400px;
+            margin: 0 auto;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Breakpoints Framework */
+        @media(max-width: 968px) {
+            nav .nav-links { display: none; }
+            .hero { flex-direction: column-reverse; padding-top: 140px; text-align: center; }
+            .hero p { margin: 0 auto 35px; }
+            .hero-btns { justify-content: center; }
+            .metrics-row { justify-content: center; }
+            .about-grid, .skills-grid, .contact-layout { grid-template-columns: 1fr; gap: 40px; }
+            footer { flex-direction: column; gap: 15px; text-align: center; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+
+    <!-- Top Fixed Sticky Navbar -->
+    <nav>
+        <a href="#top" class="logo-link">
+            <!-- Modern Tech Shield "M" Logo Embedded -->
+            <svg width="34" height="34" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 0 6px var(--accent-cyan));">
+                <path d="M50 15 L85 30 V65 C85 80 50 90 50 90 C50 90 15 80 15 65 V30 L50 15 Z" stroke="#27272a" stroke-width="4" fill="#141416"/>
+                <path d="M50 22 L78 34 V62 C78 74 50 82 50 82 C50 82 22 74 22 62 V34 L50 22 Z" stroke="var(--accent-purple)" stroke-width="2" stroke-dasharray="4 4"/>
+                <path d="M32 65 V38 L50 54 L68 38 V65" stroke="var(--accent-cyan)" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="50" cy="54" r="4" fill="#fff" />
+            </svg>
+            <span class="logo-text">MANAHIL</span>
+        </a>
+        <ul class="nav-links">
+            <li><a href="#about">About</a></li>
+            <li><a href="#skills">Skills</a></li>
+            <li><a href="#certifications">Certifications</a></li>
+            <li><a href="#contact">Contact</a></li>
+        </ul>
+
+        <div class="nav-right">
+            <!-- Theme Switcher Dropdown -->
+            <div class="theme-switcher" id="themeSwitcher">
+                <button class="theme-btn" id="themeBtn" type="button">
+                    <span id="themeLabel">Theme</span>
+                    <span class="chevron">&#9662;</span>
+                </button>
+                <div class="theme-dropdown">
+                    <button class="theme-option" data-mode="light" type="button">
+                        <span class="dot"></span> Light
+                    </button>
+                    <button class="theme-option" data-mode="dark" type="button">
+                        <span class="dot"></span> Dark
+                    </button>
+                </div>
+            </div>
+
+            <a href="#contact" class="hire-btn">Hire Me</a>
+        </div>
+    </nav>
+
+    <!-- Main Visual Hero Module -->
+    <header class="hero" id="top">
+        <div class="hero-content">
+            <div class="availability-badge">Available for Internships & Entry-Level Roles</div>
+            <h1>Manahil Haroon</h1>
+            <p>BS Cybersecurity Student @ BZU Multan — passionate about network security, ethical hacking, Linux ecosystems, and building robust digital defenses.</p>
+            
+            <div class="hero-btns">
+                <a href="#contact" class="btn-primary">Get In Touch</a>
+                <a href="#about" class="btn-secondary">Learn More</a>
+            </div>
+
+            <!-- Dynamic Metrics counters -->
+            <div class="metrics-row">
+                <div class="metric-box">
+                    <h3>5th</h3>
+                    <p>Current Semester</p>
+                </div>
+                <div class="metric-box">
+                    <h3>2</h3>
+                    <p>Certifications</p>
+                </div>
+                <div class="metric-box">
+                    <h3>Dreamwavers</h3>
+                    <p>Internship Experience</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="hero-visual">
+            <div class="profile-frame">
+                <!-- Ensure your image file is named exactly 'manahil.jpeg' and placed in the same directory -->
+                <img src="manahil.jpeg" alt="Manahil Haroon Profile Pic">
+            </div>
+        </div>
+    </header>
+
+    <!-- Chapter 01: Experience & Biography Journey -->
+    <section id="about">
+        <div class="section-tag">Chapter 01</div>
+        <h2 class="section-title">My Journey</h2>
+        
+        <div class="about-grid">
+            <div class="about-text">
+                <p>I'm a highly motivated BS Cybersecurity student at Bahauddin Zakariya University, Multan. I focus my analytical mindset primarily on identifying digital landscape vulnerabilities, securing organizational network parameters, and handling strategic threat mitigation procedures.</p>
+                <p>I thrive on practical, hands-on terminal implementations inside Unix and Linux CLI environments, exploring the architecture of offensive security methodologies, and utilizing C++ algorithms to resolve intricate procedural problems.</p>
+            </div>
+            
+            <!-- Contextual Split Highlight boxes -->
+            <div class="about-highlights">
+                <div class="highlight-card">
+                    <h4>Security First</h4>
+                    <p>Focused on auditing networks and setting functional digital safeguards.</p>
+                </div>
+                <div class="highlight-card">
+                    <h4>Linux Proficient</h4>
+                    <p>Deep comfort deploying utilities within the command-line interface.</p>
+                </div>
+                <div class="highlight-card">
+                    <h4>Algorithmic Base</h4>
+                    <p>Strong foundations in C++ object-oriented principles.</p>
+                </div>
+                <div class="highlight-card">
+                    <h4>Professional Intern</h4>
+                    <p>Completed hands-on secure systems analysis at Dreamwavers.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Unified Skills Module including newly added Core Competencies -->
+    <section id="skills">
+        <div class="section-tag">Expertise</div>
+        <h2 class="section-title">Skills & Tools</h2>
+        
+        <div class="skills-grid">
+            <!-- Left Side: Metrics Bars -->
+            <div class="skills-column">
+                <h3>Technical Proficiency</h3>
+                
+                <div class="progress-bar-container">
+                    <div class="progress-info"><span>Cybersecurity Fundamentals</span><span>85%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 85%;"></div></div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-info"><span>C++ Programming & OOP</span><span>80%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 80%;"></div></div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-info"><span>Linux CLI & Administration</span><span>75%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 75%;"></div></div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-info"><span>Problem Solving</span><span>85%</span></div>
+                    <div class="progress-track"><div class="progress-fill" style="width: 85%;"></div></div>
+                </div>
+            </div>
+
+            <!-- Right Side: Tools Elements Cloud -->
+            <div class="skills-column">
+                <h3>Tools & Technologies</h3>
+                <div class="tags-container">
+                    <div class="skill-tag">Linux / Terminal CLI</div>
+                    <div class="skill-tag">C++ Architecture</div>
+                    <div class="skill-tag">Cyber Security Fundamentals</div>
+                    <div class="skill-tag">HTML5</div>
+                    <div class="skill-tag">Microsoft Excel / Data Analysis</div>
+                    <div class="skill-tag">Problem Solving</div>
+                    <div class="skill-tag">Vulnerability Assessments</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Explicit Industry Credentials Module Section -->
+    <section id="certifications">
+        <div class="section-tag">Credentials</div>
+        <h2 class="section-title">Certifications</h2>
+        
+        <div class="certifications-list">
+            <div class="cert-row">
+                <h5>Foundations of Cybersecurity</h5>
+                <p>Issued via Coursera Certification Frameworks</p>
+            </div>
+            <div class="cert-row">
+                <h5>Preparing Data for Analysis with Microsoft Excel</h5>
+                <p>Issued via Microsoft Credential Systems</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chapter 02: Highly Conversion-Focused Secure Gateway Connect Interface -->
+    <section id="contact">
+        <div class="section-tag">Chapter 02</div>
+        <h2 class="section-title">Let's Connect</h2>
+        
+        <div class="contact-layout">
+            <div class="contact-info">
+                <p>Interested in discussing upcoming security internships, structural technological analysis, or collaborative professional engineering opportunities? Connect instantly through these secure direct channels.</p>
+            </div>
+
+            <!-- Enhanced Action Links (Fully clickable over HTTPS environment) -->
+            <div class="contact-links-box">
+                <a href="mailto:manahilawan89@gmail.com" class="secure-link-item">
+                    <span>Email Address</span>
+                    <strong>manahilawan89@gmail.com</strong>
+                </a>
+                <a href="tel:03071522587" class="secure-link-item">
+                    <span>Direct Call Line</span>
+                    <strong>03071522587</strong>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Footer Layout -->
+    <footer>
+        <p>&copy; 2026 Manahil Haroon. All Rights Reserved.</p>
+        <p>Built with Semantic HTML5 & Modern CSS Configurations</p>
+    </footer>
+
+    <!-- Theme Switcher Logic -->
+    <script>
+        (function () {
+            const body = document.body;
+            const switcher = document.getElementById('themeSwitcher');
+            const themeBtn = document.getElementById('themeBtn');
+            const themeLabel = document.getElementById('themeLabel');
+            const options = document.querySelectorAll('.theme-option');
+
+            function applyTheme(mode) {
+                body.setAttribute('data-theme', mode);
+                themeLabel.textContent = mode === 'light' ? 'Light' : 'Dark';
+                options.forEach(opt => {
+                    opt.classList.toggle('active', opt.dataset.mode === mode);
+                });
+                try { localStorage.setItem('portfolio-theme', mode); } catch (e) {}
+            }
+
+            // Load saved preference, default to dark
+            let savedTheme = 'dark';
+            try { savedTheme = localStorage.getItem('portfolio-theme') || 'dark'; } catch (e) {}
+            applyTheme(savedTheme);
+
+            // Toggle dropdown open/close
+            themeBtn.addEventListener('click', function (e) {
+                e.stopPropagation();
+                switcher.classList.toggle('open');
+            });
+
+            // Handle option clicks
+            options.forEach(opt => {
+                opt.addEventListener('click', function () {
+                    applyTheme(this.dataset.mode);
+                    switcher.classList.remove('open');
+                });
+            });
+
+            // Close dropdown when clicking outside
+            document.addEventListener('click', function (e) {
+                if (!switcher.contains(e.target)) {
+                    switcher.classList.remove('open');
+                }
+            });
+        })();
+    </script>
+
+</body>
+</html>
