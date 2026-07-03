@@ -15,8 +15,8 @@
             --border-color: #27272a;
         }
 
-        /* Light theme overrides — activated via [data-theme="light"] on <body> */
-        body[data-theme="light"] {
+        /* Light theme override — applied when <body> has class "light-theme" */
+        body.light-theme {
             --bg-dark: #f8fafc;
             --card-bg: #ffffff;
             --accent-cyan: #0891b2;
@@ -59,7 +59,7 @@
             transition: background-color 0.3s ease, border-color 0.3s ease;
         }
 
-        body[data-theme="light"] nav {
+        body.light-theme nav {
             background: rgba(248, 250, 252, 0.8);
         }
 
@@ -121,8 +121,8 @@
             opacity: 0.9;
         }
 
-        /* Theme Dropdown */
-        .theme-switcher {
+        /* Theme Toggle Button + Dropdown */
+        .theme-toggle-wrap {
             position: relative;
         }
 
@@ -130,70 +130,59 @@
             display: flex;
             align-items: center;
             gap: 8px;
-            background: transparent;
+            background: var(--card-bg);
             border: 1px solid var(--border-color);
             color: var(--text-main);
             padding: 8px 14px;
             border-radius: 6px;
-            font-size: 0.9rem;
             font-weight: 600;
+            font-size: 0.9rem;
             cursor: pointer;
-            font-family: inherit;
-            transition: border-color 0.3s, background-color 0.3s;
+            transition: border-color 0.3s;
         }
 
         .theme-btn:hover {
             border-color: var(--accent-cyan);
         }
 
-        .theme-btn .chevron {
-            font-size: 0.7rem;
-            transition: transform 0.2s ease;
-            color: var(--text-muted);
-        }
-
-        .theme-switcher.open .theme-btn .chevron {
-            transform: rotate(180deg);
+        .theme-btn .theme-icon {
+            font-size: 1rem;
+            line-height: 1;
         }
 
         .theme-dropdown {
             position: absolute;
-            top: calc(100% + 10px);
+            top: calc(100% + 8px);
             right: 0;
             background: var(--card-bg);
             border: 1px solid var(--border-color);
             border-radius: 8px;
-            min-width: 150px;
             padding: 6px;
-            box-shadow: 0 10px 30px rgba(0,0,0,0.25);
-            opacity: 0;
-            visibility: hidden;
-            transform: translateY(-6px);
-            transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
-            z-index: 1001;
+            display: none;
+            flex-direction: column;
+            min-width: 140px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.35);
+            z-index: 1100;
         }
 
-        .theme-switcher.open .theme-dropdown {
-            opacity: 1;
-            visibility: visible;
-            transform: translateY(0);
+        .theme-dropdown.open {
+            display: flex;
         }
 
         .theme-option {
             display: flex;
             align-items: center;
             gap: 10px;
-            width: 100%;
             background: transparent;
             border: none;
             color: var(--text-main);
             padding: 10px 12px;
             border-radius: 6px;
             font-size: 0.9rem;
-            font-family: inherit;
-            cursor: pointer;
+            font-weight: 500;
             text-align: left;
-            transition: background-color 0.2s;
+            cursor: pointer;
+            transition: background 0.2s;
         }
 
         .theme-option:hover {
@@ -203,23 +192,6 @@
         .theme-option.active {
             color: var(--accent-cyan);
             font-weight: 700;
-        }
-
-        .theme-option .dot {
-            width: 10px;
-            height: 10px;
-            border-radius: 50%;
-            flex-shrink: 0;
-        }
-
-        .theme-option[data-mode="dark"] .dot {
-            background: #09090b;
-            border: 1px solid #52525b;
-        }
-
-        .theme-option[data-mode="light"] .dot {
-            background: #f8fafc;
-            border: 1px solid #a1a1aa;
         }
 
         /* Hero Layout Grid */
@@ -466,14 +438,10 @@
         }
 
         .progress-track {
-            background: #27272a;
+            background: var(--border-color);
             height: 6px;
             border-radius: 3px;
             overflow: hidden;
-        }
-
-        body[data-theme="light"] .progress-track {
-            background: #e4e4e7;
         }
 
         .progress-fill {
@@ -565,7 +533,7 @@
         }
     </style>
 </head>
-<body data-theme="dark">
+<body>
 
     <!-- Top Fixed Sticky Navbar -->
     <nav>
@@ -587,18 +555,18 @@
         </ul>
 
         <div class="nav-right">
-            <!-- Theme Switcher Dropdown -->
-            <div class="theme-switcher" id="themeSwitcher">
-                <button class="theme-btn" id="themeBtn" type="button">
-                    <span id="themeLabel">Theme</span>
-                    <span class="chevron">&#9662;</span>
+            <!-- Theme Toggle Button -->
+            <div class="theme-toggle-wrap">
+                <button class="theme-btn" id="themeBtn" onclick="toggleThemeDropdown()">
+                    <span class="theme-icon" id="themeIcon">🌙</span>
+                    <span>Theme</span>
                 </button>
-                <div class="theme-dropdown">
-                    <button class="theme-option" data-mode="light" type="button">
-                        <span class="dot"></span> Light
+                <div class="theme-dropdown" id="themeDropdown">
+                    <button class="theme-option active" id="darkOption" onclick="setTheme('dark')">
+                        <span>🌙</span> Dark
                     </button>
-                    <button class="theme-option" data-mode="dark" type="button">
-                        <span class="dot"></span> Dark
+                    <button class="theme-option" id="lightOption" onclick="setTheme('light')">
+                        <span>☀️</span> Light
                     </button>
                 </div>
             </div>
@@ -750,11 +718,11 @@
 
             <!-- Enhanced Action Links (Fully clickable over HTTPS environment) -->
             <div class="contact-links-box">
-                <a href="mailto:manahilawan89@gmail.com" class="secure-link-item">
+                <a href="#" class="secure-link-item" onclick="openGmail(event)">
                     <span>Email Address</span>
                     <strong>manahilawan89@gmail.com</strong>
                 </a>
-                <a href="tel:03071522587" class="secure-link-item">
+                <a href="#" class="secure-link-item" onclick="openContact(event)">
                     <span>Direct Call Line</span>
                     <strong>03071522587</strong>
                 </a>
@@ -768,50 +736,94 @@
         <p>Built with Semantic HTML5 & Modern CSS Configurations</p>
     </footer>
 
-    <!-- Theme Switcher Logic -->
+    <!-- Contact Actions: Open Gmail App & Add to Phonebook -->
     <script>
-        (function () {
-            const body = document.body;
-            const switcher = document.getElementById('themeSwitcher');
-            const themeBtn = document.getElementById('themeBtn');
-            const themeLabel = document.getElementById('themeLabel');
-            const options = document.querySelectorAll('.theme-option');
+        // Opens the email address directly in the Gmail app (mobile) or
+        // Gmail web compose window (desktop), instead of the default mailto handler.
+        function openGmail(event) {
+            event.preventDefault();
+            const emailAddress = 'manahilawan89@gmail.com';
+            const subject = encodeURIComponent('Hello Manahil');
+            const isAndroid = /Android/i.test(navigator.userAgent);
 
-            function applyTheme(mode) {
-                body.setAttribute('data-theme', mode);
-                themeLabel.textContent = mode === 'light' ? 'Light' : 'Dark';
-                options.forEach(opt => {
-                    opt.classList.toggle('active', opt.dataset.mode === mode);
-                });
-                try { localStorage.setItem('portfolio-theme', mode); } catch (e) {}
+            if (isAndroid) {
+                // Android intent link: forces the Gmail app to open directly, with a
+                // browser fallback if Gmail isn't installed.
+                const intentUrl =
+                    'intent://mail.google.com/mail/?view=cm&fs=1&to=' + emailAddress +
+                    '&su=' + subject +
+                    '#Intent;scheme=https;package=com.google.android.gm;S.browser_fallback_url=' +
+                    encodeURIComponent('https://mail.google.com/mail/?view=cm&fs=1&to=' + emailAddress + '&su=' + subject) +
+                    ';end';
+                window.location.href = intentUrl;
+            } else {
+                // iOS / Desktop: open Gmail's compose view (opens the Gmail app on iOS
+                // if it's set up as a universal link handler, otherwise Gmail in browser).
+                window.open('https://mail.google.com/mail/?view=cm&fs=1&to=' + emailAddress + '&su=' + subject, '_blank');
+            }
+        }
+
+        // Generates a downloadable vCard so tapping the number opens the native
+        // Contacts / Phonebook app's "Add Contact" screen instead of the dialer.
+        function openContact(event) {
+            event.preventDefault();
+            const vCard =
+                'BEGIN:VCARD\n' +
+                'VERSION:3.0\n' +
+                'FN:Manahil Haroon\n' +
+                'TEL;TYPE=CELL:03071522587\n' +
+                'EMAIL:manahilawan89@gmail.com\n' +
+                'END:VCARD';
+
+            const blob = new Blob([vCard], { type: 'text/vcard;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+
+            const link = document.createElement('a');
+            link.href = url;
+            link.download = 'Manahil_Haroon.vcf';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+
+            setTimeout(() => URL.revokeObjectURL(url), 3000);
+        }
+    </script>
+
+    <!-- Theme Toggle Logic -->
+    <script>
+        function toggleThemeDropdown() {
+            document.getElementById('themeDropdown').classList.toggle('open');
+        }
+
+        function setTheme(mode) {
+            const body = document.body;
+            const icon = document.getElementById('themeIcon');
+            const darkOpt = document.getElementById('darkOption');
+            const lightOpt = document.getElementById('lightOption');
+
+            if (mode === 'light') {
+                body.classList.add('light-theme');
+                icon.textContent = '☀️';
+                lightOpt.classList.add('active');
+                darkOpt.classList.remove('active');
+            } else {
+                body.classList.remove('light-theme');
+                icon.textContent = '🌙';
+                darkOpt.classList.add('active');
+                lightOpt.classList.remove('active');
             }
 
-            // Load saved preference, default to dark
-            let savedTheme = 'dark';
-            try { savedTheme = localStorage.getItem('portfolio-theme') || 'dark'; } catch (e) {}
-            applyTheme(savedTheme);
+            document.getElementById('themeDropdown').classList.remove('open');
+        }
 
-            // Toggle dropdown open/close
-            themeBtn.addEventListener('click', function (e) {
-                e.stopPropagation();
-                switcher.classList.toggle('open');
-            });
-
-            // Handle option clicks
-            options.forEach(opt => {
-                opt.addEventListener('click', function () {
-                    applyTheme(this.dataset.mode);
-                    switcher.classList.remove('open');
-                });
-            });
-
-            // Close dropdown when clicking outside
-            document.addEventListener('click', function (e) {
-                if (!switcher.contains(e.target)) {
-                    switcher.classList.remove('open');
-                }
-            });
-        })();
+        // Close dropdown when clicking outside of it
+        document.addEventListener('click', function(event) {
+            const wrap = document.querySelector('.theme-toggle-wrap');
+            const dropdown = document.getElementById('themeDropdown');
+            if (!wrap.contains(event.target)) {
+                dropdown.classList.remove('open');
+            }
+        });
     </script>
 
 </body>
